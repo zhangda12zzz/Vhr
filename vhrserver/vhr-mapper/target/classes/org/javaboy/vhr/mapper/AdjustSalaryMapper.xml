@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+
+<!--
+  调薪记录Mapper映射文件
+  命名空间必须与对应的Mapper接口全限定名一致
+-->
+<mapper namespace="org.javaboy.vhr.mapper.AdjustSalaryMapper" >
+
+  <!--
+    结果映射配置：定义数据库字段与Java对象属性的映射关系
+    id: 结果映射的唯一标识
+    type: 对应的Java实体类全限定名
+  -->
+  <resultMap id="BaseResultMap" type="org.javaboy.vhr.model.AdjustSalary" >
+    <!-- 主键字段映射 -->
+    <id column="id" property="id" jdbcType="INTEGER" />
+    <!-- 普通字段映射：员工ID -->
+    <result column="eid" property="eid" jdbcType="INTEGER" />
+    <!-- 调薪日期：数据库字段asDate映射到Java属性asdate -->
+    <result column="asDate" property="asdate" jdbcType="DATE" />
+    <!-- 调薪前薪资 -->
+    <result column="beforeSalary" property="beforesalary" jdbcType="INTEGER" />
+    <!-- 调薪后薪资 -->
+    <result column="afterSalary" property="aftersalary" jdbcType="INTEGER" />
+    <!-- 调薪原因 -->
+    <result column="reason" property="reason" jdbcType="VARCHAR" />
+    <!-- 备注信息 -->
+    <result column="remark" property="remark" jdbcType="VARCHAR" />
+  </resultMap>
+
+  <!--
+    可复用的SQL片段：定义基本的列名列表
+    避免在多个SQL语句中重复写列名，便于维护
+  -->
+  <sql id="Base_Column_List" >
+    id, eid, asDate, beforeSalary, afterSalary, reason, remark
+  </sql>
+
+  <!--
+    根据主键查询调薪记录
+    id: 方法名，必须与接口中的方法名一致
+    resultMap: 使用上面定义的BaseResultMap进行结果映射
+    parameterType: 参数类型为Integer
+  -->
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap" parameterType="java.lang.Integer" >
+    select
+    <!-- 引用上面定义的SQL片段 -->
+    <include refid="Base_Column_List" />
+    from adjustsalary
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+
+  <!--
+    根据主键删除调薪记录
+    返回值为受影响的行数（int类型）
+  -->
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer" >
+    delete from adjustsalary
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+
+  <!--
+    插入完整的调薪记录（所有字段都有值）
+    parameterType: 参数类型为AdjustSalary实体对象
+    #{属性名}: 获取实体对象中对应属性的值
+  -->
+  <insert id="insert" parameterType="org.javaboy.vhr.model.AdjustSalary" >
+    insert into adjustsalary (id, eid, asDate,
+                              beforeSalary, afterSalary, reason,
+                              remark)
+    values (#{id,jdbcType=INTEGER}, #{eid,jdbcType=INTEGER}, #{asdate,jdbcType=DATE},
+            #{beforesalary,jdbcType=INTEGER}, #{aftersalary,jdbcType=INTEGER}, #{reason,jdbcType=VARCHAR},
+            #{remark,jdbcType=VARCHAR})
+  </insert>
+
+  <!--
+    选择性插入：只插入非null的字段
+    使用动态SQL，根据属性值是否为null来决定是否包含该字段
+    trim标签用于处理SQL语句的格式，去除多余的逗号
+  -->
+  <insert id="insertSelective" parameterType="org.javaboy.vhr.model.AdjustSalary" >
+    insert into adjustsalary
+    <!--
+      trim标签：动态处理SQL语句格式
+      prefix: 在整个语句前添加的内容
+      suffix: 在整个语句后添加的内容
+      suffixOverrides: 去除末尾多余的字符（这里是逗号）
+    -->
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <!-- 条件判断：如果id不为null，则包含id字段 -->
+      <if test="id != null" >
+        id,
+      </if>
+      <if test="eid != null" >
+        eid,
+      </if>
+      <if test="asdate != null" >
+        asDate,
+      </if>
+      <if test="beforesalary != null" >
+        beforeSalary,
+      </if>
+      <if test="aftersalary != null" >
+        afterSalary,
+      </if>
+      <if test="reason != null" >
+        reason,
+      </if>
+      <if test="remark != null" >
+        remark,
+      </if>
+    </trim>
+    <!-- 对应的values部分，同样使用动态SQL -->
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="id != null" >
+        #{id,jdbcType=INTEGER},
+      </if>
+      <if test="eid != null" >
+        #{eid,jdbcType=INTEGER},
+      </if>
+      <if test="asdate != null" >
+        #{asdate,jdbcType=DATE},
+      </if>
+      <if test="beforesalary != null" >
+        #{beforesalary,jdbcType=INTEGER},
+      </if>
+      <if test="aftersalary != null" >
+        #{aftersalary,jdbcType=INTEGER},
+      </if>
+      <if test="reason != null" >
+        #{reason,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null" >
+        #{remark,jdbcType=VARCHAR},
+      </if>
+    </trim>
+  </insert>
+
+  <!--
+    根据主键选择性更新：只更新非null的字段
+    set标签会自动处理SET子句，去除多余的逗号
+  -->
+  <update id="updateByPrimaryKeySelective" parameterType="org.javaboy.vhr.model.AdjustSalary" >
+    update adjustsalary
+    <!-- set标签：动态生成SET子句，自动去除末尾逗号 -->
+    <set >
+      <if test="eid != null" >
+        eid = #{eid,jdbcType=INTEGER},
+      </if>
+      <if test="asdate != null" >
+        asDate = #{asdate,jdbcType=DATE},
+      </if>
+      <if test="beforesalary != null" >
+        beforeSalary = #{beforesalary,jdbcType=INTEGER},
+      </if>
+      <if test="aftersalary != null" >
+        afterSalary = #{aftersalary,jdbcType=INTEGER},
+      </if>
+      <if test="reason != null" >
+        reason = #{reason,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null" >
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+
+  <!--
+    根据主键更新所有字段（包括可能为null的字段）
+    适用于需要完全替换记录的场景
+  -->
+  <update id="updateByPrimaryKey" parameterType="org.javaboy.vhr.model.AdjustSalary" >
+    update adjustsalary
+    set eid = #{eid,jdbcType=INTEGER},
+        asDate = #{asdate,jdbcType=DATE},
+        beforeSalary = #{beforesalary,jdbcType=INTEGER},
+        afterSalary = #{aftersalary,jdbcType=INTEGER},
+        reason = #{reason,jdbcType=VARCHAR},
+        remark = #{remark,jdbcType=VARCHAR}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>
